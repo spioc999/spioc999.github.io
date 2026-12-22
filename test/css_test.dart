@@ -47,6 +47,18 @@ void main() {
     expect(print, contains('background: #ffffff'));
   });
 
+  // Print flattens the 3D medal, so without this the back photo covers the portrait, mirrored.
+  test('print shows the front of the medal, also when it is flipped', () {
+    final print = RegExp(r'@media print[^\n]*').firstMatch(css)![0]!;
+    expect(print, contains('.face.back { display: none; }'));
+    expect(print, contains('.portrait.flipped .medal { transform: none; }'));
+    expect(print, contains('.portrait.flipped .face.front { visibility: visible; }'));
+  });
+
+  test('hobby scenes off screen are not animated', () {
+    expect(css, matches(RegExp(r'\.tile\s*\{[^}]*content-visibility:\s*auto')));
+  });
+
   test('nav links draw their focus ring inside the scrolling row', () {
     expect(css, matches(RegExp(r'\.links a:focus-visible\s*\{[^}]*outline-offset:\s*-')));
   });
