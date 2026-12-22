@@ -32,8 +32,7 @@ void main() {
   test('hover styles only exist where the pointer can hover', () {
     final outside = css
         .replaceAll(RegExp(r'@media \(hover: hover\)[^\n]*\{[^\n]*\}\s*$', multiLine: true), '')
-        .replaceAll(RegExp(r'@media \(hover: hover\)[^\n]*\{\n(?:  [^\n]*\n)*\}'), '')
-        .replaceAll(':not(:hover)', '');
+        .replaceAll(RegExp(r'@media \(hover: hover\)[^\n]*\{\n(?:  [^\n]*\n)*\}'), '');
     expect(RegExp(r'[^\n]*:hover[^\n{]*\{').allMatches(outside).map((m) => m[0]).toList(), isEmpty);
   });
 
@@ -50,6 +49,10 @@ void main() {
 
   test('nav links draw their focus ring inside the scrolling row', () {
     expect(css, matches(RegExp(r'\.links a:focus-visible\s*\{[^}]*outline-offset:\s*-')));
+  });
+
+  test('the current nav link keeps square bottom corners, hovered too', () {
+    expect(css, matches(RegExp(r'\.links a\[aria-current\] \{ border-bottom-left-radius: 0; border-bottom-right-radius: 0; \}')));
   });
 
   test('the nav row fades at the edge on phones so a hidden link is hinted', () {
