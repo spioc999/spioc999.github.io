@@ -7,10 +7,12 @@ function syncSwitch() {
   if (!toggle) return;
   toggle.setAttribute('aria-checked', String(root.dataset.theme !== 'light'));
   toggle.removeAttribute('data-pending');
+  // The browser bar on phones takes the page background.
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
 }
 syncSwitch();
 toggle?.addEventListener('click', () => {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
   root.dataset.theme = next;
   syncSwitch();
   try { localStorage.setItem('theme', next); } catch (e) {}

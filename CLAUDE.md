@@ -10,12 +10,12 @@ Dart is pinned to **3.13.7** (`mise.toml`; stable Jaspr 0.23 does not resolve on
 
 ```sh
 mise x -- dart pub get
-mise x -- dart pub global run jaspr_cli:jaspr serve   # dev server, hot reload, port 8080
+mise x -- dart pub global run jaspr_cli:jaspr serve   # dev server, port 8080; rebuilds on save, refresh the page by hand (no client script)
 mise x -- dart pub global run jaspr_cli:jaspr build   # static site in build/jaspr/
 mise x -- dart analyze
 mise x -- dart test                                   # all Dart tests
 mise x -- dart test test/css_test.dart -n "print"     # one file / one test by name
-node --test test/*.test.mjs                                     # tests for web/motion.js maths (CI runs this too)
+node --test test/*.test.mjs                                     # tests for the scripts in web/ (CI runs this too)
 ```
 
 - Run the node tests with the glob, not the directory: `node --test test/` works on Node 20 but fails on 22 and later, which is what CI uses.
@@ -27,9 +27,9 @@ node --test test/*.test.mjs                                     # tests for web/
 
 **Content is joined by `id`, not by position.** `content/index.md` and `content/it/index.md` hold page metadata and the `<h2 id="...">` headings, with Dart components as tags (`<Experiences/>`, `<Projects/>`, `<Skills/>`, ...). `content/_data/profile.yaml` has everything language-independent (links, dates, images, icons); `en.yaml` / `it.yaml` have all translated text under the same `id`s. `test/content_parity_test.dart` fails if the two language files differ in keys or if a `profile.yaml` id has no text. Adding a nav label or section title means touching both yaml files. `test/structure_test.dart` pins the section order (`about, experience, projects, skills, education`) in both markdown files.
 
-**Server-side rendering only, two client components.** `lib/main.server.dart` builds the pages at build time; `lib/layout/portfolio_layout.dart` (`PortfolioLayout`) renders the `<head>`, sticky bar, hero and footer; `lib/components/sections.dart` renders each section from `Ctx` (the page's profile + translated text). `lib/components/data.dart` helpers read `web/icons/svg/*.svg` and `context.page`, so they are server-only. The only `@client` components are `Birthday` (age in the intro) and `BirthdayButton` (confetti button in the hero), in `lib/components/birthday*.dart`; do not import server helpers from them. Pure logic with tests lives in `lib/content/`.
+**Server-side rendering only, no Dart in the browser.** `lib/main.server.dart` builds the pages at build time; `lib/layout/portfolio_layout.dart` (`PortfolioLayout`) renders the `<head>`, sticky bar, hero and footer; `lib/components/sections.dart` renders each section from `Ctx` (the page's profile + translated text). `lib/components/data.dart` helpers read `web/icons/svg/*.svg` and `context.page`, so they are server-only. The server renders the build-day age in `.age` and a hidden `.birthday-line` button; `web/birthday.js` corrects the age on the visitor's date and shows the confetti button on the day. The age rule is in both `lib/content/age.dart` and `birthday.js`: change them together. Pure logic with tests lives in `lib/content/`.
 
-**`web/` is copied into the site unchanged**: `styles.css`, `theme.js`, `motion.js`, `404.html`, fonts, images, icons, manifest. There is no CV any more. `404.html` and `manifest.json` duplicate palette values by hand.
+**`web/` is copied into the site unchanged**: `styles.css`, `theme.js`, `motion.js`, `birthday.js`, `404.html`, fonts, images, icons, manifest. There is no CV any more. `404.html` and `manifest.json` duplicate palette values by hand.
 
 **Theme and motion contract between Dart, CSS and JS:**
 - The bar's theme control is a `role="switch"` (checked = dark) that stays `visibility: hidden` (`data-pending`) until `theme.js` sets its state; the language control looks like the theme switch (both codes, a `--mark` knob on the page's own) but is one real link to the other language. `motion.js` marks the nav link of the section being read with `aria-current` (also under reduced motion). Experience is grouped by company (`profile.yaml` `experiences` has `roles`; text is keyed by role id; a role may have no `description` or `locality`). Hobby tiles are inline SVG scenes in `web/icons/hobbies/<id>.svg`, looped by CSS only (inside the reduced-motion media block). The hero portrait is a medal: `button.medal` with a front and a back photo (`profile.yaml` `photo`), turned by a `.flipped` class on `.portrait` (it also turns once by itself at the start as a hint); its glow is one `::before` orbiting through the registered angle `--a`.

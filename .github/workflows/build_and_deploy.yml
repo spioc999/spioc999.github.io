@@ -15,7 +15,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
         with:
           # Stable Jaspr 0.23 does not resolve on Dart 3.14+. Keep in sync with mise.toml.
@@ -37,7 +37,9 @@ jobs:
           for file in 404.html sitemap.xml; do
             [ -f "build/jaspr/$file" ] || { echo "missing $file"; exit 1; }
           done
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - name: Drop build leftovers that the site does not use
+        run: rm -rf build/jaspr/packages build/jaspr/.dart_tool build/jaspr/.build.manifest
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/jaspr
 
@@ -58,7 +60,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # Tags and releases only when pubspec.yaml has a new version; never blocks a deploy.
   release:
@@ -71,7 +73,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Create tag and release if the version is new
         run: |-
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//')
@@ -80,6 +82,5 @@ jobs:
             echo "Tag v$VERSION exists, skipping release"
             exit 0
           fi
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
-          gh release create "v$VERSION" --generate-notes
+          # Creates the tag too, so a failure cannot leave a tag without its release.
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes

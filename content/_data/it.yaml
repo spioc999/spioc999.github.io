@@ -1,8 +1,8 @@
 # Testo italiano. Deve avere esattamente gli stessi percorsi di chiavi di
 # en.yaml (verificato da test/content_parity_test.dart).
 ui:
-  # Un paragrafo per riga. {firstName} e {age} sono riempiti dal componente
-  # Birthday.
+  # Un paragrafo per riga. {firstName} e {age} sono riempiti da
+  # `Intro` (lib/components/sections.dart).
   intro: |-
     Ciao 👋, sono {firstName}, ho {age} anni e sono nato in Sicilia. Tecnologia, sport e musica mi appassionano fin da bambino.
     Oggi uso principalmente Flutter e Dart per realizzare app mobile, e ho una laurea magistrale in Ingegneria dei Sistemi Intelligenti, con un focus sull'AI. Mi piace provare nuovi strumenti e continuare a imparare.
@@ -114,7 +114,7 @@ experiences:
 
 otherExperiences:
   shopassistant:
-    role: Assistente di negozio
+    role: Addetto alle vendite
     description: Ho lavorato in un charity shop per migliorare il mio inglese a contatto con i clienti.
   referee:
     role: Arbitro di pallacanestro

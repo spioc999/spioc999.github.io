@@ -5,8 +5,8 @@ library;
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
+import '../content/age.dart';
 import '../content/format_period.dart';
-import 'birthday.dart';
 import 'data.dart';
 
 /// The tags available in `content/**/*.md`.
@@ -39,13 +39,22 @@ class Intro extends _Section {
   const Intro();
 
   @override
-  Component render(Ctx c) => el('div', classes: 'block', children: [
-    Birthday(
-      dob: c.profile['dateOfBirth'] as String,
-      introTemplate: c.ui['intro'] as String,
-      firstName: c.profile['firstName'] as String,
-    ),
-  ]);
+  Component render(Ctx c) {
+    final intro = (c.ui['intro'] as String).replaceAll('{firstName}', c.profile['firstName'] as String);
+    // The age of the build day; web/birthday.js corrects it in `.age` on the visitor's date.
+    final age = ageOn(DateTime.parse(c.profile['dateOfBirth'] as String), DateTime.now());
+    return el('div', classes: 'block', children: [
+      el('div', classes: 'intro', children: [
+        for (final paragraph in intro.split('\n'))
+          el('p', children: [
+            for (final (i, text) in paragraph.split('{age}').indexed) ...[
+              if (i > 0) el('span', classes: 'age', children: [txt('$age')]),
+              txt(text),
+            ],
+          ]),
+      ]),
+    ]);
+  }
 }
 
 /// Tech stack and certifications as two labelled chip groups.
