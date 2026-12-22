@@ -2,7 +2,6 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
-import '../components/birthday_button.dart';
 import '../components/data.dart';
 import '../content/coordinates.dart';
 
@@ -92,6 +91,7 @@ class PortfolioLayout extends PageLayoutBase {
     yield link(rel: 'stylesheet', href: '/styles.css');
     yield Component.element(tag: 'script', attributes: {'src': '/theme.js', 'defer': ''});
     yield Component.element(tag: 'script', attributes: {'src': '/motion.js', 'defer': ''});
+    yield Component.element(tag: 'script', attributes: {'src': '/birthday.js', 'defer': ''});
   }
 
   @override
@@ -156,7 +156,13 @@ class PortfolioLayout extends PageLayoutBase {
               ]),
           ]),
           el('p', classes: 'tagline', children: [txt(ui['tagline'] as String)]),
-          BirthdayButton(dob: profile['dateOfBirth'] as String, label: ui['birthdayLine'] as String),
+          // Hidden until birthday.js sees that today is the day.
+          el('div', children: [
+            el('button', classes: 'birthday-line', attrs: {'type': 'button', 'hidden': '', 'data-dob': profile['dateOfBirth'] as String}, children: [
+              txt(ui['birthdayLine'] as String),
+              el('span', classes: 'party', attrs: {'aria-hidden': 'true'}, children: [txt('🎉')]),
+            ]),
+          ]),
           el('ul', classes: 'places', children: [
             for (final place in profile['locations'] as List)
               _place(place as Map, ui['where'][place['id']] as Map, ui['mapLink'] as String),

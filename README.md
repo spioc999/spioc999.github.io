@@ -13,7 +13,7 @@ JavaScript runs for four things only:
 *   an inline script in `<head>` that applies the saved theme before the first paint (it also reads the old Flutter app's `flutter.themeMode` key),
 *   `web/theme.js`, the light/dark switch,
 *   `web/motion.js`, the motion layer (it also marks the current section in the nav): the portrait is a medal (it turns over once by itself, then on click, to a second photo; a light keeps orbiting it), the portrait tilts under the pointer, a soft backlight follows the pointer across the whole page, project cards, skill chips and hobby tiles light up the same way, the hobby scenes (stick figures) loop in CSS, the background deepens while you scroll, and sections fade in once. The name only animates on entrance. The motion respects `prefers-reduced-motion` (the medal still turns over, without turning), and the pointer effects only run with a mouse. Its maths is tested with `node --test test/`,
-*   two Jaspr `@client` components. `Birthday` (`lib/components/birthday.dart`) recomputes the age in the visitor's browser; `BirthdayButton` (`birthday_button.dart`) shows, on 20 October, a button under the name that starts CSS confetti.
+*   `web/birthday.js`: recomputes the age in the intro on the visitor's date and, on 20 October, shows a button under the name that starts CSS confetti.
 
 ## Run it
 
@@ -23,10 +23,10 @@ The project needs **Dart 3.13.7**: stable Jaspr 0.23 does not resolve on Dart 3.
 mise install                                   # Dart 3.13.7, from mise.toml
 dart pub get
 dart pub global activate jaspr_cli 0.23.5
-dart pub global run jaspr_cli:jaspr serve      # dev server with hot reload
+dart pub global run jaspr_cli:jaspr serve      # dev server; refresh the page after a change
 dart pub global run jaspr_cli:jaspr build      # static site in build/jaspr/
 dart test                                      # content and logic tests
-node --test test/*.test.mjs                              # motion maths tests
+node --test test/*.test.mjs                              # tests for the scripts in web/
 ```
 
 To add the `jaspr` command to your path, run `dart pub global activate jaspr_cli 0.23.5` and add `~/.pub-cache/bin` to `PATH`.
@@ -41,11 +41,11 @@ To add the `jaspr` command to your path, run `dart pub global activate jaspr_cli
 
 ## Project structure 🏛️
 
-*   `lib/main.server.dart`, `lib/main.client.dart`: the entrypoints (build time and browser).
+*   `lib/main.server.dart`: the entrypoint, run at build time. No Dart runs in the browser.
 *   `lib/layout/portfolio_layout.dart`: the page head (canonical, `hreflang`, icons, theme script), navigation, hero and footer.
-*   `lib/components/`: the section components (`sections.dart`), the two client components, and shared helpers (`data.dart`).
-*   `lib/content/`: pure Dart logic with tests (`format_period.dart`, `birthday_info.dart`).
-*   `web/`: files copied unchanged into the site: `styles.css`, `theme.js`, `404.html`, fonts, images, icons and the manifest.
+*   `lib/components/`: the section components (`sections.dart`) and shared helpers (`data.dart`).
+*   `lib/content/`: pure Dart logic with tests (`format_period.dart`, `age.dart`, `coordinates.dart`).
+*   `web/`: files copied unchanged into the site: `styles.css`, `theme.js`, `motion.js`, `birthday.js`, `404.html`, fonts, images, icons and the manifest.
 *   `.github/workflows/build_and_deploy.yml`: builds on every push and pull request; on `main` it also deploys to GitHub Pages. A third job creates a tag and release when `version` in `pubspec.yaml` is new.
 
 ## Deploy and releases

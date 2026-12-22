@@ -1,8 +1,8 @@
 # English text. Must have exactly the same key paths as it.yaml
 # (checked by test/content_parity_test.dart).
 ui:
-  # One paragraph per line. {firstName} and {age} are filled in by the
-  # Birthday component.
+  # One paragraph per line. {firstName} and {age} are filled in by
+  # `Intro` (lib/components/sections.dart).
   intro: |-
     Hello 👋, I'm {firstName}, {age}, born in Sicily. Technology, sports and music have been my passions since I was a child.
     Today I mainly use Flutter and Dart to build mobile apps, and I have a Master's degree in Intelligent Systems Engineering, focused on AI. I like to try out new tools and keep learning.

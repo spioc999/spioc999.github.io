@@ -142,12 +142,12 @@
   }
 
   if (typeof document !== 'undefined' && typeof matchMedia === 'function') {
-    const calm = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const motionOk = matchMedia('(prefers-reduced-motion: no-preference)').matches;
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    enhanceMedal(document, calm);
+    enhanceMedal(document, motionOk);
     enhanceNav(document);
-    if (calm) { enhanceScroll(document); }
-    if (calm && fine) { enhancePortrait(document); enhanceCards(document); enhanceBacklight(document); }
+    if (motionOk) { enhanceScroll(document); }
+    if (motionOk && fine) { enhancePortrait(document); enhanceCards(document); enhanceBacklight(document); }
   }
 
   if (typeof module !== 'undefined') module.exports = { tilt, dive, spot, current };
